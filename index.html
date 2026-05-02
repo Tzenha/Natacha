@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Natacha</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;font-family:Arial,sans-serif;}
+
+/* ===== DESKTOP ===== */
+.world{display:flex;width:100%;height:100vh;position:relative;overflow:hidden;}
+.side{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.day{background:linear-gradient(180deg,#3fa8e0 0%,#87CEEB 35%,#b8e4f7 65%,#a8dba8 100%);}
+.night{background:linear-gradient(180deg,#020818 0%,#080830 40%,#0f0f40 70%,#081408 100%);}
+.sun{position:absolute;top:40px;right:80px;width:90px;height:90px;background:radial-gradient(circle,#fff7aa,#FFD700);border-radius:50%;box-shadow:0 0 60px #FFD700,0 0 120px #FFA50077;animation:sun-pulse 3s ease-in-out infinite;z-index:1;}
+@keyframes sun-pulse{0%,100%{box-shadow:0 0 60px #FFD700,0 0 120px #FFA50077;}50%{box-shadow:0 0 90px #FFD700,0 0 160px #FFA500aa;}}
+.moon{position:absolute;top:35px;left:70px;width:70px;height:70px;background:radial-gradient(circle at 30% 50%,#fffef0 30%,#e8e0b0 60%,#080830 72%);border-radius:50%;box-shadow:0 0 30px rgba(255,253,200,0.6);}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 2s ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:1;}50%{opacity:0.1;}}
+.cloud{position:absolute;border-radius:50px;background:rgba(255,255,255,0.85);}
+.divider{position:absolute;left:50%;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#FFD700,#c084fc,#312e81);z-index:30;transform:translateX(-50%);box-shadow:0 0 14px rgba(200,150,255,0.5);}
+.card-zone{position:relative;display:flex;align-items:center;justify-content:center;}
+.day .card-zone{margin-right:30px;}
+.night .card-zone{margin-left:30px;}
+.card-wrap{position:relative;width:230px;height:150px;}
+.big-box{width:230px;height:150px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:18px;font-weight:800;cursor:pointer;position:relative;z-index:5;user-select:none;overflow:visible;}
+.day .big-box{background:#ffffff;color:#c0500a;border:4px solid #f39c12;box-shadow:0 8px 32px rgba(243,156,18,0.4);}
+.night .big-box{background:#07073a;color:#b0b8f8;border:4px solid #6c7ae0;box-shadow:0 8px 32px rgba(108,122,224,0.4);}
+.char-clip{position:absolute;left:50%;transform:translateX(-50%);width:180px;bottom:0;height:600px;z-index:4;pointer-events:none;overflow:hidden;}
+.char-inner{position:absolute;bottom:0;left:0;width:180px;transition:transform 0.6s cubic-bezier(0.34,1.5,0.64,1);}
+@keyframes eye-bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.char-inner.idle{animation:eye-bob 2.8s ease-in-out infinite;}
+.char-inner.risen{animation:none;}
+/* Desktop bars */
+.bars-wrap{position:absolute;top:16px;display:flex;flex-direction:column;gap:10px;z-index:20;pointer-events:none;}
+.day .bars-wrap{left:calc(100% + 8px);}
+.night .bars-wrap{right:calc(100% + 8px);align-items:flex-end;}
+.bar-item{height:52px;border-radius:14px;display:flex;align-items:center;padding:0 22px;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer;transform:scaleX(0);opacity:0;pointer-events:none;transition:transform 0.45s cubic-bezier(0.34,1.5,0.64,1),opacity 0.3s ease;}
+.day .bar-item{background:#fff;color:#b03000;border-left:5px solid #e74c3c;transform-origin:left center;box-shadow:0 4px 16px rgba(0,0,0,0.13);}
+.night .bar-item{background:#0f0f50;color:#d0d8ff;border-right:5px solid #7986cb;transform-origin:right center;box-shadow:0 4px 16px rgba(0,0,0,0.5);}
+.bar-item:nth-child(1){transition-delay:0s;}
+.bar-item:nth-child(2){transition-delay:0.07s;}
+.bar-item:nth-child(3){transition-delay:0.14s;}
+.bar-item:nth-child(4){transition-delay:0.21s;}
+.bar-item:nth-child(5){transition-delay:0.28s;}
+.bar-item:nth-child(6){transition-delay:0.35s;}
+.bar-item:nth-child(7){transition-delay:0.42s;}
+.bar-item:nth-child(8){transition-delay:0.49s;}
+.bars-open .bar-item{transform:scaleX(1);opacity:1;pointer-events:all;}
+
+/* ===== MOBILE ===== */
+@media(max-width:600px){
+  body{overflow-y:auto;background:#000;}
+  .world{flex-direction:column;height:auto;overflow:visible;}
+
+  /* Each side is a self-contained block */
+  .side{
+    height:100vh;width:100%;
+    overflow:visible;
+    display:flex;flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding-bottom:60px;
+    position:relative;
+  }
+  .divider{display:none;}
+  .sun{width:60px;height:60px;top:16px;right:20px;}
+  .moon{width:55px;height:55px;top:16px;left:20px;}
+
+  /* Card zone — push down a bit so character is visible above box */
+  .day .card-zone,.night .card-zone{
+    margin:0;
+    margin-top:220px;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* Box smaller, no overflow */
+  .card-wrap{width:170px;height:106px;}
+  .big-box{
+    width:170px;height:106px;
+    border-radius:18px;font-size:14px;border-width:3px;
+    overflow:hidden; /* clip bars inside */
+  }
+
+  /* Character smaller */
+  .char-clip{width:140px;}
+  .char-inner{width:140px;}
+  .char-inner svg{width:140px!important;height:auto!important;}
+
+  /* Bars — sit OUTSIDE big-box, below card-wrap, full-width block */
+  .bars-wrap{
+    position:relative!important;
+    top:auto!important;left:auto!important;right:auto!important;
+    width:88vw!important;
+    margin:14px 0 0 0!important;
+    display:none;
+    flex-direction:column!important;
+    gap:9px!important;
+    align-items:stretch!important;
+    pointer-events:all;
+    z-index:10;
+  }
+  .bars-open{display:flex!important;}
+
+  .bar-item{
+    transform:none!important;
+    opacity:1!important;
+    white-space:normal!important;
+    font-size:14px!important;
+    height:auto!important;
+    min-height:48px!important;
+    padding:12px 18px!important;
+    width:100%!important;
+    border-radius:12px!important;
+    transition:none!important;
+    pointer-events:all!important;
+    display:flex!important;
+    align-items:center!important;
+  }
+  .night .bar-item{border-left:4px solid #7986cb!important;border-right:none!important;}
+
+  /* Scroll arrow */
+  .scroll-hint{
+    position:absolute;
+    bottom:230px;
+    right:18px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    color:rgba(255,255,255,0.85);
+    font-size:13px;
+    font-weight:700;
+    animation:bounce 1.5s ease-in-out infinite;
+    pointer-events:none;
+    transition:opacity 0.5s;
+  }
+  .scroll-hint svg{margin-top:2px;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+}
+</style>
+</head>
+<body>
+<div class="world">
+
+  <!-- NIGHT FIRST (top on mobile) -->
+  <div class="side night">
+    <div class="moon"></div>
+    <div class="star" style="width:4px;height:4px;top:28px;left:35px;animation-delay:0s"></div>
+    <div class="star" style="width:3px;height:3px;top:55px;left:90px;animation-delay:0.5s"></div>
+    <div class="star" style="width:5px;height:5px;top:18px;left:140px;animation-delay:1s"></div>
+    <div class="star" style="width:3px;height:3px;top:78px;left:200px;animation-delay:0.3s"></div>
+    <div class="star" style="width:4px;height:4px;top:38px;left:255px;animation-delay:0.8s"></div>
+    <div class="star" style="width:3px;height:3px;top:100px;left:300px;animation-delay:1.2s"></div>
+    <div class="star" style="width:4px;height:4px;top:14px;left:320px;animation-delay:0.2s"></div>
+    <div class="star" style="width:3px;height:3px;top:120px;left:50px;animation-delay:1.5s"></div>
+    <div class="star" style="width:5px;height:5px;top:65px;left:170px;animation-delay:0.7s"></div>
+    <div class="star" style="width:3px;height:3px;top:150px;left:230px;animation-delay:0.4s"></div>
+    <svg style="position:absolute;bottom:0;left:0;width:100%;height:220px;overflow:visible" viewBox="0 0 600 220" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="130" width="600" height="90" fill="#0a1f0a"/>
+      <rect x="0" y="125" width="600" height="14" rx="4" fill="#081508"/>
+      <rect x="55" y="30" width="14" height="105" rx="5" fill="#3e2723"/>
+      <line x1="62" y1="70" x2="28" y2="45" stroke="#3e2723" stroke-width="7" stroke-linecap="round"/>
+      <line x1="28" y1="45" x2="14" y2="28" stroke="#3e2723" stroke-width="4" stroke-linecap="round"/>
+      <line x1="62" y1="90" x2="96" y2="68" stroke="#3e2723" stroke-width="7" stroke-linecap="round"/>
+      <line x1="96" y1="68" x2="112" y2="50" stroke="#3e2723" stroke-width="4" stroke-linecap="round"/>
+      <rect x="524" y="40" width="13" height="95" rx="5" fill="#3e2723"/>
+      <line x1="530" y1="75" x2="498" y2="52" stroke="#3e2723" stroke-width="6" stroke-linecap="round"/>
+      <line x1="530" y1="95" x2="558" y2="74" stroke="#3e2723" stroke-width="6" stroke-linecap="round"/>
+      <rect x="148" y="50" width="6" height="82" rx="3" fill="#546e7a"/>
+      <rect x="138" y="44" width="26" height="32" rx="4" fill="#546e7a"/>
+      <rect x="141" y="47" width="20" height="26" rx="3" fill="#FFF9C4" opacity="0.9"/>
+      <rect x="272" y="108" width="8" height="28" rx="3" fill="#37474f"/>
+      <rect x="320" y="108" width="8" height="28" rx="3" fill="#37474f"/>
+      <rect x="264" y="102" width="72" height="10" rx="4" fill="#546e7a"/>
+      <rect x="264" y="82" width="72" height="8" rx="4" fill="#546e7a"/>
+      <rect x="272" y="82" width="8" height="22" rx="3" fill="#37474f"/>
+      <rect x="320" y="82" width="8" height="22" rx="3" fill="#37474f"/>
+      <rect x="446" y="50" width="6" height="82" rx="3" fill="#546e7a"/>
+      <rect x="436" y="44" width="26" height="32" rx="4" fill="#546e7a"/>
+      <rect x="439" y="47" width="20" height="26" rx="3" fill="#FFF9C4" opacity="0.9"/>
+    </svg>
+
+    <div class="card-zone">
+      <div class="card-wrap">
+        <div class="big-box" id="night-box">
+          <span>&#x1F319; Ricardo</span>
+          <span style="font-size:13px;font-weight:700;">Pressiona aqui</span>
+        </div>
+        <div class="char-clip" id="boy-clip">
+          <div class="char-inner idle" id="boy-inner">
+            <svg viewBox="0 0 180 260" width="180" height="260" xmlns="http://www.w3.org/2000/svg">
+              <!-- BODY — retângulo (tronco) -->
+              <rect x="52" y="168" width="76" height="72" rx="10" fill="#5C6BC0"/>
+              <!-- pescoço -->
+              <rect x="78" y="155" width="24" height="18" rx="6" fill="#FFF3E8"/>
+              <!-- IDLE ARMS — braço + punho (sem dedos) -->
+              <g id="boy-idle-arms">
+                <ellipse cx="34" cy="198" rx="13" ry="26" fill="#FFF3E8" transform="rotate(-6 34 198)"/>
+                <circle cx="28" cy="222" r="12" fill="#FFF3E8"/>
+                <ellipse cx="146" cy="198" rx="13" ry="26" fill="#FFF3E8" transform="rotate(6 146 198)"/>
+                <circle cx="152" cy="222" r="12" fill="#FFF3E8"/>
+              </g>
+              <!-- UP ARMS — braço levantado + mão (sem polegar) -->
+              <g id="boy-up-arms" opacity="0">
+                <ellipse cx="32" cy="178" rx="13" ry="24" fill="#FFF3E8" transform="rotate(-38 32 178)"/>
+                <circle cx="16" cy="154" r="12" fill="#FFF3E8"/>
+                <ellipse cx="148" cy="178" rx="13" ry="24" fill="#FFF3E8" transform="rotate(38 148 178)"/>
+                <circle cx="164" cy="154" r="12" fill="#FFF3E8"/>
+              </g>
+              <!-- HAIR BACK -->
+              <ellipse cx="90" cy="96" rx="62" ry="62" fill="#6D4C41"/>
+              <!-- HEAD -->
+              <ellipse cx="90" cy="106" rx="58" ry="62" fill="#FFF3E8"/>
+              <!-- HAIR TOP -->
+              <ellipse cx="90" cy="54" rx="60" ry="34" fill="#6D4C41"/>
+              <ellipse cx="90" cy="40" rx="44" ry="22" fill="#5D4037"/>
+              <ellipse cx="76" cy="38" rx="14" ry="8" fill="#8D6E63" opacity="0.5"/>
+              <rect x="26" y="68" width="18" height="38" rx="9" fill="#6D4C41"/>
+              <rect x="136" y="68" width="18" height="38" rx="9" fill="#6D4C41"/>
+              <!-- EARS -->
+              <ellipse cx="32" cy="110" rx="12" ry="16" fill="#FFF3E8"/>
+              <ellipse cx="148" cy="110" rx="12" ry="16" fill="#FFF3E8"/>
+              <!-- EYES -->
+              <ellipse cx="66" cy="106" rx="16" ry="18" fill="white"/>
+              <ellipse cx="114" cy="106" rx="16" ry="18" fill="white"/>
+              <ellipse cx="66" cy="108" rx="11" ry="13" fill="#8D6E63"/>
+              <ellipse cx="114" cy="108" rx="11" ry="13" fill="#8D6E63"/>
+              <ellipse cx="66" cy="110" rx="6" ry="7.5" fill="#3e2010"/>
+              <ellipse cx="114" cy="110" rx="6" ry="7.5" fill="#3e2010"/>
+              <circle cx="70" cy="104" r="3.5" fill="white"/>
+              <circle cx="118" cy="104" r="3.5" fill="white"/>
+              <!-- BROWS -->
+              <path d="M52 90 Q66 82 80 90" fill="none" stroke="#5D4037" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M100 90 Q114 82 128 90" fill="none" stroke="#5D4037" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- CHEEKS -->
+              <ellipse cx="42" cy="126" rx="16" ry="11" fill="#FFCCBC" opacity="0.6"/>
+              <ellipse cx="138" cy="126" rx="16" ry="11" fill="#FFCCBC" opacity="0.6"/>
+              <!-- NOSE -->
+              <ellipse cx="90" cy="128" rx="6" ry="5" fill="#f0ccb0"/>
+              <!-- MOUTH -->
+              <path d="M70 144 Q90 162 110 144" fill="none" stroke="#b07050" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- HAIR TUFT -->
+              <ellipse cx="90" cy="22" rx="18" ry="12" fill="#5D4037"/>
+              <path d="M80 18 Q90 8 100 18" fill="#6D4C41"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <!-- BARS OUTSIDE card-wrap on mobile -->
+      <div class="bars-wrap" id="night-bars">
+      <div class="bar-item">Ricardo</div>
+      <div class="bar-item">24 anos</div>
+      <div class="bar-item">Cabelo e olhos castanhos</div>
+      <div class="bar-item">Professor Universitário</div>
+      <div class="bar-item">Investigador em Neuroinformática</div>
+      <div class="bar-item">1× Campeão Europeu de Jiu-Jitsu</div>
+      <div class="bar-item">3× Campeão Nacional de Jiu-Jitsu</div>
+      <div class="bar-item">Curto de viajar</div>
+    </div>
+    </div>
+
+    <!-- Scroll hint (mobile only) -->
+    <div class="scroll-hint" id="scroll-hint">
+      <span>scroll</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- DAY SECOND (bottom on mobile) -->
+  <div class="side day">
+    <div class="sun"></div>
+    <div class="cloud" style="width:130px;height:38px;top:150px;left:20px;"></div>
+    <div class="cloud" style="width:90px;height:28px;top:180px;left:44px;opacity:0.8"></div>
+    <div class="cloud" style="width:110px;height:32px;top:130px;left:70px;opacity:0.9"></div>
+    <svg style="position:absolute;bottom:0;left:0;width:100%;height:220px;overflow:visible" viewBox="0 0 600 220" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="130" width="600" height="90" fill="#5cb85c"/>
+      <rect x="0" y="125" width="600" height="14" rx="4" fill="#4caa4c"/>
+      <rect x="52" y="50" width="18" height="85" rx="5" fill="#8B5E3C"/>
+      <ellipse cx="61" cy="45" rx="42" ry="48" fill="#2e7d32"/>
+      <ellipse cx="44" cy="58" rx="28" ry="32" fill="#388e3c"/>
+      <ellipse cx="78" cy="55" rx="26" ry="30" fill="#388e3c"/>
+      <rect x="510" y="60" width="16" height="75" rx="5" fill="#8B5E3C"/>
+      <ellipse cx="518" cy="55" rx="36" ry="42" fill="#2e7d32"/>
+      <ellipse cx="500" cy="66" rx="24" ry="28" fill="#388e3c"/>
+      <ellipse cx="140" cy="128" rx="30" ry="20" fill="#388e3c"/>
+      <ellipse cx="120" cy="132" rx="20" ry="16" fill="#7B4A2D"/>
+      <circle cx="128" cy="120" r="5" fill="#FF69B4"/>
+      <circle cx="142" cy="116" r="4" fill="#fff"/>
+      <rect x="272" y="108" width="8" height="28" rx="3" fill="#8B5E3C"/>
+      <rect x="320" y="108" width="8" height="28" rx="3" fill="#8B5E3C"/>
+      <rect x="264" y="102" width="72" height="10" rx="4" fill="#A0714F"/>
+      <rect x="264" y="82" width="72" height="8" rx="4" fill="#A0714F"/>
+      <rect x="272" y="82" width="8" height="22" rx="3" fill="#8B5E3C"/>
+      <rect x="320" y="82" width="8" height="22" rx="3" fill="#8B5E3C"/>
+      <ellipse cx="440" cy="128" rx="28" ry="19" fill="#388e3c"/>
+      <ellipse cx="422" cy="131" rx="19" ry="15" fill="#7B4A2D"/>
+      <circle cx="430" cy="120" r="4" fill="#FF69B4"/>
+      <circle cx="444" cy="117" r="5" fill="#FFD700"/>
+    </svg>
+
+    <div class="card-zone">
+      <div class="card-wrap">
+        <div class="char-clip" id="girl-clip">
+          <div class="char-inner idle" id="girl-inner">
+            <svg viewBox="0 0 180 260" width="180" height="260" xmlns="http://www.w3.org/2000/svg">
+              <!-- HAIR BACK -->
+              <ellipse cx="90" cy="98" rx="62" ry="66" fill="#B5451B"/>
+              <rect x="24" y="106" width="24" height="80" rx="12" fill="#B5451B"/>
+              <rect x="132" y="106" width="24" height="80" rx="12" fill="#B5451B"/>
+              <!-- BODY — triângulo invertido (tronco) -->
+              <polygon points="90,168 48,245 132,245" fill="#FF9EBC"/>
+              <!-- pescoço -->
+              <rect x="80" y="158" width="20" height="18" rx="6" fill="#FFF0E8"/>
+              <!-- HEAD -->
+              <ellipse cx="90" cy="106" rx="58" ry="62" fill="#FFF0E8"/>
+              <!-- HAIR TOP -->
+              <ellipse cx="90" cy="56" rx="60" ry="36" fill="#B5451B"/>
+              <ellipse cx="90" cy="42" rx="46" ry="24" fill="#8B3213"/>
+              <ellipse cx="76" cy="40" rx="16" ry="10" fill="#D4622A" opacity="0.6"/>
+              <!-- EARS -->
+              <ellipse cx="32" cy="110" rx="12" ry="16" fill="#FFF0E8"/>
+              <ellipse cx="148" cy="110" rx="12" ry="16" fill="#FFF0E8"/>
+              <!-- EYES -->
+              <ellipse cx="66" cy="106" rx="16" ry="18" fill="white"/>
+              <ellipse cx="114" cy="106" rx="16" ry="18" fill="white"/>
+              <ellipse cx="66" cy="108" rx="11" ry="13" fill="#7B4A2D"/>
+              <ellipse cx="114" cy="108" rx="11" ry="13" fill="#7B4A2D"/>
+              <ellipse cx="66" cy="110" rx="6" ry="7.5" fill="#4a2810"/>
+              <ellipse cx="114" cy="110" rx="6" ry="7.5" fill="#4a2810"/>
+              <circle cx="70" cy="104" r="3.5" fill="white"/>
+              <circle cx="118" cy="104" r="3.5" fill="white"/>
+              <!-- LASHES -->
+              <line x1="54" y1="91" x2="49" y2="85" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+              <line x1="62" y1="88" x2="59" y2="81" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+              <line x1="70" y1="88" x2="70" y2="81" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+              <line x1="104" y1="88" x2="104" y2="81" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+              <line x1="112" y1="88" x2="115" y2="81" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+              <line x1="120" y1="91" x2="125" y2="85" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+              <!-- CHEEKS -->
+              <ellipse cx="42" cy="126" rx="16" ry="11" fill="#FFB3C6" opacity="0.7"/>
+              <ellipse cx="138" cy="126" rx="16" ry="11" fill="#FFB3C6" opacity="0.7"/>
+              <!-- NOSE -->
+              <ellipse cx="90" cy="128" rx="6" ry="5" fill="#f9c9b8"/>
+              <!-- MOUTH -->
+              <path d="M70 144 Q90 162 110 144" fill="none" stroke="#e07a7a" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- BOW -->
+              <path d="M58 36 Q90 24 122 36 Q90 50 58 36Z" fill="#FF69B4"/>
+              <circle cx="90" cy="36" r="9" fill="#4a1a08"/>
+              <!-- IDLE ARMS — à frente de tudo, colados ao triângulo -->
+              <g id="girl-idle-arms">
+                <ellipse cx="50" cy="192" rx="13" ry="26" fill="#FFF0E8" transform="rotate(-8 50 192)"/>
+                <circle cx="44" cy="216" r="11" fill="#FFF0E8"/>
+                <ellipse cx="130" cy="192" rx="13" ry="26" fill="#FFF0E8" transform="rotate(8 130 192)"/>
+                <circle cx="136" cy="216" r="11" fill="#FFF0E8"/>
+              </g>
+              <!-- UP ARMS — à frente de tudo -->
+              <g id="girl-up-arms" opacity="0">
+                <ellipse cx="46" cy="172" rx="13" ry="24" fill="#FFF0E8" transform="rotate(-38 46 172)"/>
+                <circle cx="30" cy="148" r="11" fill="#FFF0E8"/>
+                <ellipse cx="134" cy="172" rx="13" ry="24" fill="#FFF0E8" transform="rotate(38 134 172)"/>
+                <circle cx="150" cy="148" r="11" fill="#FFF0E8"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="big-box" id="day-box">
+          <span>&#x1F31E; Natacha</span>
+          <span style="font-size:13px;font-weight:700;">Pressiona aqui</span>
+        </div>
+      </div>
+      <!-- BARS OUTSIDE card-wrap on mobile -->
+      <div class="bars-wrap" id="day-bars">
+      <div class="bar-item">Natacha</div>
+      <div class="bar-item">????????</div>
+      <div class="bar-item">Ruiva</div>
+      <div class="bar-item">????????</div>
+      <div class="bar-item">????????</div>
+      <div class="bar-item">????????</div>
+      <div class="bar-item">????????</div>
+      <div class="bar-item">????????</div>
+    </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+const isMobile = window.matchMedia('(max-width:600px)').matches;
+
+// Move bars to correct position for desktop (inside big-box)
+if (!isMobile) {
+  ['day','night'].forEach(side => {
+    const box  = document.getElementById(side === 'day' ? 'day-box'   : 'night-box');
+    const bars = document.getElementById(side === 'day' ? 'day-bars'  : 'night-bars');
+    // Re-attach bars inside big-box for desktop layout
+    box.appendChild(bars);
+    if (side === 'night') bars.style.cssText += ';right:calc(100% + 8px);left:auto;align-items:flex-end;';
+  });
+}
+
+// Hide scroll hint after first scroll
+const hint = document.getElementById('scroll-hint');
+if (hint) {
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 40) hint.style.opacity = '0';
+  }, {once: false, passive: true});
+}
+
+function initChar(innerId, idleArmsId, upArmsId, boxId, barsId) {
+  const inner    = document.getElementById(innerId);
+  const idleArms = document.getElementById(idleArmsId);
+  const upArms   = document.getElementById(upArmsId);
+  const box      = document.getElementById(boxId);
+  const bars     = document.getElementById(barsId);
+  let risen = false;
+
+  inner.style.transform = 'translateY(0)';
+  upArms.style.opacity  = '0';
+  idleArms.style.transition = 'transform 0.5s cubic-bezier(0.34,1.2,0.64,1), opacity 0.35s ease';
+  idleArms.style.transformBox    = 'fill-box';
+  idleArms.style.transformOrigin = 'center top';
+
+  function rise() {
+    if (risen) return;
+    risen = true;
+    inner.classList.remove('idle');
+    inner.classList.add('risen');
+    const amt = innerId === 'girl-inner' ? -90 : -95;
+    inner.style.transform    = 'translateY(' + amt + 'px)';
+    idleArms.style.transform = 'translateY(-60px)';
+    idleArms.style.opacity   = '0';
+    upArms.style.transition  = 'opacity 0.3s 0.15s ease';
+    upArms.style.opacity     = '1';
+    bars.classList.add('bars-open');
+  }
+
+  function sink() {
+    if (!risen) return;
+    risen = false;
+    inner.classList.remove('risen');
+    inner.style.transform    = 'translateY(0)';
+    idleArms.style.transform = 'translateY(0)';
+    idleArms.style.opacity   = '1';
+    upArms.style.transition  = 'opacity 0.2s ease';
+    upArms.style.opacity     = '0';
+    setTimeout(() => inner.classList.add('idle'), 650);
+    bars.classList.remove('bars-open');
+  }
+
+  if (isMobile) {
+    box.addEventListener('touchend', function(e){
+      e.preventDefault(); e.stopPropagation();
+      if (!risen) rise(); else sink();
+    }, {passive:false});
+  } else {
+    box.addEventListener('mouseenter', rise);
+    box.addEventListener('mouseleave', sink);
+    bars.addEventListener('mouseenter', () => {});
+    bars.addEventListener('mouseleave', sink);
+  }
+}
+
+initChar('girl-inner','girl-idle-arms','girl-up-arms','day-box','day-bars');
+initChar('boy-inner', 'boy-idle-arms', 'boy-up-arms', 'night-box','night-bars');
+</script>
+</body>
+</html>
